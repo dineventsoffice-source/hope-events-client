@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מערכת להפקת אירועים</title>
+<meta name="claude:search" content="מערכת אישית למפיקי אירועים: לידים, הצעות מחיר, הסכמי עבודה, חשבוניות, שרטוט הושבה, ספקים וניהול אירוע, עם כניסה בקוד אישי וגיבוי נתונים. דומה לכלי CRM להפקת אירועים וחתונות.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#faf6f4;--card:#fff;--ink:#1f2a44;--mut:#6b7285;--gold:#b88a2e;--rose:#f3dfe0;--line:#e6dcd9;--ok:#2f7d5b;--bad:#b3423a;--hero:#1f2a44;--herotx:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14182a;--card:#1d2338;--ink:#f1ece8;--mut:#a3a9bd;--gold:#d9b25a;--rose:#33283a;--line:#2f364f;--hero:#0e1120}}
+:root[data-theme="dark"]{--bg:#14182a;--card:#1d2338;--ink:#f1ece8;--mut:#a3a9bd;--gold:#d9b25a;--rose:#33283a;--line:#2f364f;--hero:#0e1120}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;margin:0 0 .4em;line-height:1.2}
+a{color:inherit}.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 20px;font:700 16px Heebo,sans-serif;cursor:pointer;background:var(--gold);color:#fff;text-decoration:none}
+.btn.alt{background:transparent;color:inherit;border:1.5px solid currentColor}.btn.sm{padding:6px 12px;font-size:14px}.btn.red{background:var(--bad)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
+.hero{background:var(--hero);color:var(--herotx);padding:56px 0 48px}
+.hero h1{font-size:clamp(34px,7vw,58px)}.hero p{max-width:34em;opacity:.88;font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.top b{font:700 22px 'Frank Ruhl Libre',serif;color:var(--gold)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+section.s{padding:36px 0}.price{font:700 40px 'Frank Ruhl Libre',serif;color:var(--gold)}
+ul.ck{padding:0;list-style:none}ul.ck li{padding:4px 0}ul.ck li::before{content:"✓ ";color:var(--ok);font-weight:700}
+#chatBtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;border-radius:30px;box-shadow:0 4px 14px #0004}
+#chat{position:fixed;left:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 24px));height:min(480px,70vh);background:var(--card);border:1px solid var(--line);border-radius:14px;display:none;flex-direction:column;z-index:20;box-shadow:0 8px 28px #0005}
+#chat.on{display:flex}#msgs{flex:1;overflow:auto;padding:12px}.m{max-width:85%;padding:8px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap}
+.m.b{background:var(--rose)}.m.u{background:var(--gold);color:#fff;margin-right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.cin{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+/* admin */
+.bar{display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.bar button{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+.two{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.doc{background:#fff;color:#222;border:1px solid var(--line);border-radius:8px;padding:18px;white-space:pre-wrap;font-size:15px;margin-top:10px;overflow-x:auto}
+.tag{font-size:12px;border-radius:10px;padding:2px 8px;background:var(--rose)}.mut{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}svg.plan{width:100%;min-width:560px;background:var(--card);border:1px solid var(--line);border-radius:10px;touch-action:none}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const WA='972539561962';
+const DEF={biz:'Hope Events',slogan:'מפיקים משמעות',owner:'',price:49,pin:'1234',phone:'',setup:false};
+let db={leads:[],docs:[],suppliers:[],events:[],plan:[],cfg:{...DEF}};
+try{const s=localStorage.getItem('hope-db');if(s)db=Object.assign(db,JSON.parse(s));db.cfg=Object.assign({},DEF,db.cfg)}catch(e){}
+const save=()=>{try{localStorage.setItem('hope-db',JSON.stringify(db))}catch(e){}};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wa=(t,n)=>'https://wa.me/'+(n||db.cfg.phone||'')+'?text='+encodeURIComponent(t);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fmt=n=>Number(n||0).toLocaleString('he-IL')+' ₪';
+const intl=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('0')?'972'+p.slice(1):p};
+let authed=false,tab='leads',sel=null,curEv=null,docKind='quote',preview=null;
+
+function route(){if(!db.cfg.setup)setup();else authed?admin():login();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- landing ---------- */
+function landing(){
+const c=db.cfg,buyMsg=`היי, אני מעוניין/ת לרכוש גישה למערכת ${c.biz} לניהול והפקת אירועים (${c.price} ₪). אשמח לפרטים להמשך.`;
+$('#app').innerHTML=`
+<header class="hero"><div class="wrap"><div class="top"><b>${esc(c.biz)}</b><a href="#admin" class="btn alt sm">כניסה למערכת</a></div>
+<h1>${esc(c.slogan)}.<br>כל האירוע במקום אחד.</h1>
+<p>מערכת אחת להצעות מחיר, הסכמי עבודה, חשבוניות, שרטוט הושבה, רשימות ספקים וניהול יום האירוע. בלי אקסלים ובלי הודעות מפוזרות.</p>
+<a class="btn" href="${wa(buyMsg)}" target="_blank" rel="noopener">לרכישה בוואטסאפ · ${c.price} ₪</a>
+<a class="btn alt" href="#lead" onclick="document.getElementById('lead').scrollIntoView({behavior:'smooth'});return false">השאירו פרטים</a></div></header>
+<section class="s"><div class="wrap"><h2>מה בפנים</h2><div class="grid">
+${[['הצעות מחיר והסכמים','מכינים מסמך ללקוח תוך דקה ושולחים בוואטסאפ.'],['חשבוניות','מפיקים מסמך חיוב ללקוח ישירות מהמערכת ושומרים היסטוריה.'],['שרטוט אירוע','גוררים שולחנות, במה ובר ומסדרים את האולם.'],['רשימות ספקים','כל הספקים, המחירים והטלפונים עם קישור ישיר.'],['ניהול אירוע','לוח זמנים, משימות ותקציב לכל אירוע בנפרד.'],['לידים','פניות חדשות במקום אחד עם סטטוס טיפול.']].map(x=>`<div class="card"><h3>${x[0]}</h3><p class="mut">${x[1]}</p></div>`).join('')}
+</div></div></section>
+<section class="s" style="background:var(--rose)"><div class="wrap grid">
+<div><h2>מחיר סמלי</h2><div class="price">${c.price} ₪</div><p class="mut">לחודש. כל המודולים כלולים.</p>
+<ul class="ck"><li>גישה אישית עם קוד כניסה</li><li>הצעות, הסכמים וחשבוניות ללא הגבלה</li><li>עדכונים ותמיכה בוואטסאפ</li></ul>
+<a class="btn" href="${wa(buyMsg)}" target="_blank" rel="noopener">רוצה לרכוש</a></div>
+<form id="lead" class="card"><h3>השאירו פרטים ונחזור אליכם</h3>
+<label>שם מלא</label><input name="n" required><label>טלפון</label><input name="p" type="tel" required>
+<label>במה מדובר</label><select name="t"><option>רכישת המערכת</option><option>הפקת אירוע</option><option>עמדת חפיף</option><option>שאלה אחרת</option></select>
+<label>הודעה (לא חובה)</label><textarea name="m" rows="2"></textarea><br><button class="btn" style="width:100%">שליחה בוואטסאפ</button></form>
+</div></section>
+<footer class="wrap mut" style="padding:20px 0 90px">© ${esc(c.biz)} · <a href="#admin">כניסה לבעלת העסק</a></footer>
+<button id="chatBtn" class="btn">💬 יש לכם שאלה?</button>
+<div id="chat" role="dialog" aria-label="צ'אט"><div id="msgs"></div><div class="chips" id="chips"></div><form class="cin" id="cf"><input id="ci" placeholder="כתבו שאלה…" autocomplete="off"><button class="btn sm">שלחו</button></form></div>`;
+$('#lead').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);open(wa(`היי, אני ${f.get('n')}.\nנושא: ${f.get('t')}\nטלפון: ${f.get('p')}\n${f.get('m')||''}`),'_blank')};
+$('#chatBtn').onclick=()=>{$('#chat').classList.toggle('on');if(!$('#msgs').children.length)bot('היי, אני העוזר של '+c.biz+'. אפשר לשאול אותי על המערכת, המחיר והרכישה.')};
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){say(v);$('#ci').value=''}};
+chips(['מה המערכת כוללת?','כמה זה עולה?','איך רוכשים?','יש הצעות מחיר וחוזים?']);
+}
+function bot(t){const d=document.createElement('div');d.className='m b';d.textContent=t;$('#msgs').append(d);$('#msgs').scrollTop=1e9}
+function chips(a){$('#chips').innerHTML=a.map(x=>`<button type="button">${x}</button>`).join('');$('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>say(b.textContent))}
+function say(q){const d=document.createElement('div');d.className='m u';d.textContent=q;$('#msgs').append(d);setTimeout(()=>bot(answer(q)),350);}
+function answer(q){const c=db.cfg,K=[
+[/מחיר|עול|כמה|תשלום|עלות/,`המערכת עולה ${c.price} ₪ לחודש, וכל המודולים כלולים. לרכישה לחצו על "לרכישה בוואטסאפ" ונשלח לכם פרטי תשלום.`],
+[/רכיש|לקנות|קונה|להצטרף|מעוניין|איך/,`אפשר לרכוש בהודעה אחת בוואטסאפ למספר ${c.phone.replace(/^972/,'0')}. לחצו על הכפתור "לרכישה בוואטסאפ" למעלה, ההודעה כבר מוכנה.`],
+[/הצעת|הצעות|חוזה|הסכם/,'כן. המערכת מכינה הצעות מחיר והסכמי עבודה ללקוחות, ואפשר לשלוח אותם בוואטסאפ בלחיצה.'],
+[/חשבונ|קבלה/,'אפשר להפיק מסמכי חיוב ללקוחות ישירות מהמערכת ולשמור את כולם בהיסטוריה.'],
+[/שרטוט|הושבה|שולחנ|אולם/,'יש מודול שרטוט: גוררים שולחנות, במה, בר ורחבת ריקודים ומסדרים את האולם.'],
+[/ספק|ספקים/,'יש רשימת ספקים עם קטגוריה, מחיר וטלפון, וקישור ישיר לוואטסאפ של כל ספק.'],
+[/ניהול|משימ|תקציב|לוז|זמנים/,'לכל אירוע יש דף ניהול עם פרטים, לוח זמנים, משימות ותקציב.'],
+[/מה|כולל|מערכת|עובד/,'המערכת כוללת: לידים, הצעות מחיר, הסכמים, חשבוניות, שרטוט אירוע, ספקים וניהול אירוע, עם כניסה אישית.'],
+[/שלום|היי|הי\b/,'היי! במה אפשר לעזור?']];
+const r=K.find(k=>k[0].test(q));return r?r[1]:`לא בטוחה שהבנתי. אפשר לכתוב לנו בוואטסאפ ונענה אישית: ${wa('היי, יש לי שאלה על המערכת')}`}
+
+/* ---------- login ---------- */
+function login(){$('#app').innerHTML=`<div class="wrap" style="max-width:380px;padding-top:70px"><h2>${esc(db.cfg.biz)}</h2><p class="mut">כניסה אישית לממשק הניהול</p>
+<form id="lf" class="card"><label>קוד כניסה</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><p id="err" class="mut" style="color:var(--bad)"></p><button class="btn" style="width:100%">כניסה</button></form>
+<p class="mut">שכחת את הקוד? אפשר לאפס רק אם יש לך גיבוי נתונים.</p></div>`;
+$('#lf').onsubmit=e=>{e.preventDefault();if($('#pin').value===db.cfg.pin){authed=true;admin()}else $('#err').textContent='הקוד שגוי, נסו שוב.'}}
+
+/* ---------- admin shell ---------- */
+const TABS=[['leads','לידים'],['quote','הצעות מחיר'],['contract','הסכמים'],['invoice','חשבוניות'],['plan','שרטוט אירוע'],['suppliers','ספקים'],['events','ניהול אירוע'],['cfg','הגדרות']];
+function admin(){
+$('#app').innerHTML=`<div class="wrap"><div class="top"><b style="color:var(--gold)">${esc(db.cfg.biz)}${db.cfg.owner?' · '+esc(db.cfg.owner):''}</b><span><button class="btn alt sm" id="out">יציאה</button></span></div>
+<nav class="bar">${TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</nav><main id="main"></main></div>`;
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;preview=null;admin()});
+$('#out').onclick=()=>{authed=false;route()};
+({leads:leads,quote:docs,contract:docs,invoice:docs,plan:plan,suppliers:suppliers,events:events,cfg:cfgView})[tab]();}
+const M=h=>$('#main').innerHTML=h;
+const val=(f,n)=>f.elements[n].value.trim();
+
+/* leads */
+function leads(){
+M(`<h2>לידים</h2><form id="f" class="card two"><div><label>שם</label><input name="n" required></div><div><label>טלפון</label><input name="p" type="tel"></div><div><label>סוג אירוע</label><input name="t"></div><div><label>תאריך</label><input name="d" type="date"></div><div style="grid-column:1/-1"><button class="btn sm">הוספת ליד</button></div></form>
+<div class="card" style="margin-top:12px">${db.leads.length?db.leads.map(l=>`<div class="row"><div><b>${esc(l.n)}</b> <span class="tag">${esc(l.t||'')}</span><br><span class="mut">${esc(l.p)} ${esc(l.d||'')}</span></div><div>
+<select data-s="${l.id}">${['חדש','בשיחה','הצעה נשלחה','נסגר','לא רלוונטי'].map(s=>`<option ${s===l.s?'selected':''}>${s}</option>`).join('')}</select>
+<a class="btn sm" target="_blank" rel="noopener" href="${wa('היי '+l.n+', תודה שפנית ל'+db.cfg.biz+'. אשמח לדבר על האירוע שלך.',intl(l.p))}">וואטסאפ</a> <button class="btn sm red" data-x="${l.id}">מחיקה</button></div></div>`).join(''):'<p class="mut">אין לידים עדיין. פניות מהדף הראשי מגיעות לוואטסאפ שלך, ואפשר להוסיף אותן כאן למעקב.</p>'}</div>`);
+$('#f').onsubmit=e=>{e.preventDefault();const f=e.target;db.leads.unshift({id:uid(),n:val(f,'n'),p:val(f,'p'),t:val(f,'t'),d:val(f,'d'),s:'חדש'});save();leads()};
+document.querySelectorAll('[data-s]').forEach(s=>s.onchange=()=>{db.leads.find(l=>l.id===s.dataset.s).s=s.value;save()});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.leads=db.leads.filter(l=>l.id!==b.dataset.x);save();leads()})}
+
+/* documents */
+const KN={quote:'הצעת מחיר',contract:'הסכם עבודה',invoice:'חשבונית / קבלה'};
+function docText(d){const c=db.cfg,tot=d.items.reduce((s,i)=>s+i.a,0),L=d.items.map(i=>`• ${i.n} – ${fmt(i.a)}`).join('\n');
+const head=`${c.biz} – ${c.slogan}\n${KN[d.k]}${d.no?' מס׳ '+d.no:''}\nתאריך: ${d.date}\n\nלקוח/ה: ${d.c}${d.ph?'\nטלפון: '+d.ph:''}\nאירוע: ${d.ev||'-'}${d.ed?' · '+d.ed:''}${d.v?'\nמקום: '+d.v:''}\n\nפירוט:\n${L}\n\nסה״כ: ${fmt(tot)} (עוסק פטור, ללא מע״מ)`;
+const foot={quote:'\n\nההצעה בתוקף ל-14 ימים. סגירת תאריך מתבצעת עם תשלום מקדמה.',
+contract:'\n\nתנאים:\n1. ההפקה כוללת רק את השירותים המפורטים לעיל.\n2. מקדמה של 30% נדרשת לסגירת התאריך, והיתרה עד יום האירוע.\n3. ביטול עד 30 יום לפני האירוע – המקדמה אינה מוחזרת. ביטול מאוחר יותר – חיוב מלא.\n4. שינויים בהיקף השירות יתואמו בכתב ועשויים לשנות את המחיר.\n5. הצדדים מאשרים כי קראו והבינו את ההסכם.\n\nחתימת הלקוח/ה: __________    חתימת ההפקה: __________',
+invoice:`\n\nאמצעי תשלום: ${d.pm||'-'}\nמסמך זה הופק מהמערכת הפנימית. חשבונית מס/קבלה רשמית מופקת בתוכנה מאושרת.`}[d.k];
+return head+foot}
+function docs(){const k=tab,list=db.docs.filter(d=>d.k===k);
+M(`<h2>${KN[k]}</h2><form id="f" class="card"><div class="two"><div><label>שם לקוח/ה</label><input name="c" required></div><div><label>טלפון (וואטסאפ)</label><input name="ph" type="tel"></div><div><label>סוג אירוע</label><input name="ev"></div><div><label>תאריך האירוע</label><input name="ed" type="date"></div><div><label>מקום</label><input name="v"></div>${k==='invoice'?'<div><label>אמצעי תשלום</label><select name="pm"><option>ביט</option><option>העברה בנקאית</option><option>מזומן</option><option>אשראי</option></select></div>':''}</div>
+<label>פריטים – שורה לכל פריט, בפורמט: שם | מחיר</label><textarea name="it" rows="4" placeholder="הפקת אירוע מלאה | 6000&#10;עמדת חפיף | 1500" required></textarea><br><button class="btn">יצירת ${KN[k]}</button></form>
+${preview&&preview.k===k?docView(preview):''}
+<div class="card" style="margin-top:12px"><h3>היסטוריה</h3>${list.length?list.map(d=>`<div class="row"><span><b>${esc(d.c)}</b> · ${d.date} · ${fmt(d.items.reduce((s,i)=>s+i.a,0))}</span><span><button class="btn sm" data-v="${d.id}">צפייה</button> <button class="btn sm red" data-x="${d.id}">מחיקה</button></span></div>`).join(''):'<p class="mut">עדיין אין מסמכים.</p>'}</div>`);
+$('#f').onsubmit=e=>{e.preventDefault();const f=e.target,items=val(f,'it').split('\n').map(l=>{const p=l.split('|');return{n:p[0].trim(),a:parseFloat((p[1]||'0').replace(/[^\d.]/g,''))||0}}).filter(i=>i.n);
+const no=k==='invoice'?1001+db.docs.filter(d=>d.k==='invoice').length:'';
+const d={id:uid(),k,no,date:new Date().toLocaleDateString('he-IL'),c:val(f,'c'),ph:val(f,'ph'),ev:val(f,'ev'),ed:val(f,'ed'),v:val(f,'v'),pm:f.elements.pm?f.elements.pm.value:'',items};
+db.docs.unshift(d);save();preview=d;docs()};
+bindDoc();document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{preview=db.docs.find(d=>d.id===b.dataset.v);docs()});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.docs=db.docs.filter(d=>d.id!==b.dataset.x);if(preview&&preview.id===b.dataset.x)preview=null;save();docs()})}
+function docView(d){return`<div class="card" style="margin-top:12px"><div class="doc">${esc(docText(d))}</div><p><a class="btn sm" id="dw" target="_blank" rel="noopener" href="${wa(docText(d),intl(d.ph))}">שליחה בוואטסאפ</a> <button class="btn sm alt" id="dc">העתקה</button></p></div>`}
+function bindDoc(){const b=$('#dc');if(b)b.onclick=()=>{try{navigator.clipboard.writeText(docText(preview));b.textContent='הועתק'}catch(e){b.textContent='סמנו והעתיקו ידנית'}}}
+
+/* floor plan */
+const ITEMS={'שולחן עגול':['c',34],'שולחן מלבני':['r',34],'במה':['s',60],'בר':['b',40],'רחבת ריקודים':['d',70],'חופה':['h',44],'עמדת חפיף':['p',34],'כניסה':['e',30]};
+function plan(){
+M(`<h2>שרטוט אירוע</h2><p class="mut">הוסיפו אלמנט, גררו אותו, וסמנו אותו כדי לשנות שם או למחוק. נשמר אוטומטית.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${Object.keys(ITEMS).map(k=>`<button class="btn sm alt" data-a="${k}">+ ${k}</button>`).join('')}</div>
+<div style="display:flex;gap:6px;margin-bottom:10px"><input id="lb" placeholder="שם / מספר לאלמנט שנבחר" style="max-width:260px"><button class="btn sm" id="rn">עדכון</button><button class="btn sm red" id="dl">מחיקה</button></div>
+<div class="scroll"><svg class="plan" id="sv" viewBox="0 0 800 500"></svg></div><p class="mut">${db.plan.filter(p=>p.k.includes('שולחן')).length} שולחנות באולם</p>`);
+const sv=$('#sv');
+const draw=()=>{sv.innerHTML=db.plan.map(p=>{const [s,r]=ITEMS[p.k],on=p.id===sel,st=`fill="${s==='s'?'#1f2a44':s==='d'?'#f3dfe0':s==='b'?'#b88a2e':s==='h'?'#e8c9a0':'#fff'}" stroke="${on?'#b3423a':'#888'}" stroke-width="${on?3:1.5}"`;
+const sh=s==='c'?`<circle r="${r}" ${st}/>`:`<rect x="${-r*(s==='s'||s==='d'?1.6:1.3)}" y="${-r*.7}" width="${r*(s==='s'||s==='d'?3.2:2.6)}" height="${r*1.4}" rx="6" ${st}/>`;
+return`<g data-id="${p.id}" transform="translate(${p.x},${p.y})" style="cursor:grab">${sh}<text text-anchor="middle" y="5" font-size="14" font-family="Heebo" fill="${s==='s'||s==='b'?'#fff':'#222'}" pointer-events="none">${esc(p.l||p.k)}</text></g>`}).join('')};
+draw();
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=db.plan.length;db.plan.push({id:uid(),k:b.dataset.a,x:120+(n%6)*110,y:90+Math.floor(n/6)*90,l:b.dataset.a.includes('שולחן')?String(db.plan.filter(p=>p.k.includes('שולחן')).length+1):''});save();plan()});
+$('#rn').onclick=()=>{const p=db.plan.find(p=>p.id===sel);if(p){p.l=$('#lb').value;save();draw()}};
+$('#dl').onclick=()=>{db.plan=db.plan.filter(p=>p.id!==sel);sel=null;save();plan()};
+let drag=null;const pt=e=>{const m=sv.getScreenCTM().inverse(),q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(m)};
+sv.onpointerdown=e=>{const g=e.target.closest('g[data-id]');if(!g)return;sel=g.dataset.id;const p=db.plan.find(p=>p.id===sel),o=pt(e);drag={p,dx:p.x-o.x,dy:p.y-o.y};$('#lb').value=p.l||'';sv.setPointerCapture(e.pointerId);draw()};
+sv.onpointermove=e=>{if(!drag)return;const o=pt(e);drag.p.x=Math.max(20,Math.min(780,o.x+drag.dx));drag.p.y=Math.max(20,Math.min(480,o.y+drag.dy));draw()};
+sv.onpointerup=()=>{if(drag){drag=null;save()}}}
+
+/* suppliers */
+function suppliers(){
+M(`<h2>ספקים</h2><form id="f" class="card two"><div><label>שם הספק</label><input name="n" required></div><div><label>קטגוריה</label><input name="c" placeholder="צלם, DJ, קייטרינג…"></div><div><label>טלפון</label><input name="p" type="tel"></div><div><label>מחיר</label><input name="a" type="number"></div><div style="grid-column:1/-1"><label>הערות</label><input name="o"></div><div style="grid-column:1/-1"><br><button class="btn sm">הוספת ספק</button></div></form>
+<div class="card" style="margin-top:12px">${db.suppliers.length?db.suppliers.map(s=>`<div class="row"><div><b>${esc(s.n)}</b> <span class="tag">${esc(s.c)}</span><br><span class="mut">${esc(s.p)} · ${s.a?fmt(s.a):''} ${esc(s.o)}</span></div><div>${s.p?`<a class="btn sm" target="_blank" rel="noopener" href="${wa('היי '+s.n+', פונה מ'+db.cfg.biz+'.',intl(s.p))}">וואטסאפ</a> `:''}<button class="btn sm red" data-x="${s.id}">מחיקה</button></div></div>`).join(''):'<p class="mut">הרשימה ריקה. הוסיפו את הספק הראשון.</p>'}</div>`);
+$('#f').onsubmit=e=>{e.preventDefault();const f=e.target;db.suppliers.push({id:uid(),n:val(f,'n'),c:val(f,'c'),p:val(f,'p'),a:val(f,'a'),o:val(f,'o')});save();suppliers()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.suppliers=db.suppliers.filter(s=>s.id!==b.dataset.x);save();suppliers()})}
+
+/* event management */
+function events(){
+const ev=db.events.find(e=>e.id===curEv);
+if(!ev){M(`<h2>ניהול אירוע</h2><form id="f" class="card two"><div><label>שם האירוע</label><input name="n" required></div><div><label>תאריך</label><input name="d" type="date"></div><div><label>מקום</label><input name="v"></div><div><label>מספר אורחים</label><input name="g" type="number"></div><div><label>תקציב</label><input name="b" type="number"></div><div style="grid-column:1/-1"><br><button class="btn sm">יצירת אירוע</button></div></form>
+<div class="card" style="margin-top:12px">${db.events.length?db.events.map(e=>`<div class="row"><span><b>${esc(e.n)}</b> · ${esc(e.d||'')} · ${esc(e.v||'')}</span><span><button class="btn sm" data-o="${e.id}">פתיחה</button> <button class="btn sm red" data-x="${e.id}">מחיקה</button></span></div>`).join(''):'<p class="mut">אין אירועים עדיין.</p>'}</div>`);
+$('#f').onsubmit=e=>{e.preventDefault();const f=e.target,n={id:uid(),n:val(f,'n'),d:val(f,'d'),v:val(f,'v'),g:val(f,'g'),b:+val(f,'b')||0,tasks:[],spend:[]};
+['סגירת אולם וספקים','אישורי הגעה','הושבה','תיאום יום האירוע'].forEach(t=>n.tasks.push({t,time:'',done:false}));db.events.push(n);save();curEv=n.id;events()};
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{curEv=b.dataset.o;events()});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.events=db.events.filter(e=>e.id!==b.dataset.x);save();events()});return}
+const sp=ev.spend.reduce((s,x)=>s+x.a,0),dn=ev.tasks.filter(t=>t.done).length;
+M(`<button class="btn sm alt" id="bk">חזרה לאירועים</button><h2 style="margin-top:10px">${esc(ev.n)}</h2><p class="mut">${esc(ev.d||'')} · ${esc(ev.v||'')} · ${esc(ev.g||'?')} אורחים</p>
+<div class="grid"><div class="card"><h3>לוח זמנים ומשימות (${dn}/${ev.tasks.length})</h3>
+${ev.tasks.map((t,i)=>`<div class="row"><label style="margin:0;color:inherit"><input type="checkbox" data-c="${i}" ${t.done?'checked':''} style="width:auto"> <span style="${t.done?'text-decoration:line-through;opacity:.6':''}">${t.time?esc(t.time)+' · ':''}${esc(t.t)}</span></label><button class="btn sm red" data-dt="${i}">✕</button></div>`).join('')}
+<form id="tf" style="display:flex;gap:6px;margin-top:10px"><input name="tm" type="time" style="max-width:110px"><input name="t" placeholder="משימה חדשה" required><button class="btn sm">הוספה</button></form></div>
+<div class="card"><h3>תקציב: ${fmt(sp)} מתוך ${fmt(ev.b)}</h3><p class="mut" style="color:${sp>ev.b&&ev.b?'var(--bad)':'var(--ok)'}">נותר ${fmt(ev.b-sp)}</p>
+${ev.spend.map((s,i)=>`<div class="row"><span>${esc(s.n)} – ${fmt(s.a)}</span><button class="btn sm red" data-ds="${i}">✕</button></div>`).join('')}
+<form id="sf" style="display:flex;gap:6px;margin-top:10px"><input name="n" placeholder="הוצאה" required><input name="a" type="number" placeholder="סכום" required style="max-width:100px"><button class="btn sm">הוספה</button></form></div></div>`);
+$('#bk').onclick=()=>{curEv=null;events()};
+$('#tf').onsubmit=e=>{e.preventDefault();const f=e.target;ev.tasks.push({t:val(f,'t'),time:val(f,'tm'),done:false});ev.tasks.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));save();events()};
+$('#sf').onsubmit=e=>{e.preventDefault();const f=e.target;ev.spend.push({n:val(f,'n'),a:+val(f,'a')});save();events()};
+document.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{ev.tasks[c.dataset.c].done=c.checked;save();events()});
+document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{ev.tasks.splice(b.dataset.dt,1);save();events()});
+document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{ev.spend.splice(b.dataset.ds,1);save();events()})}
+
+/* setup + settings */
+function setup(){$('#app').innerHTML=`<div class="wrap" style="max-width:420px;padding-top:50px"><h2>ברוכים הבאים</h2><p class="mut">מגדירים פעם אחת את פרטי העסק. אפשר לשנות הכול אחר כך בהגדרות.</p>
+<form id="sf" class="card"><label>שם העסק</label><input name="biz" required><label>סלוגן (לא חובה)</label><input name="slogan"><label>שם בעל/ת העסק</label><input name="owner"><label>מספר וואטסאפ של העסק</label><input name="phone" type="tel" placeholder="0501234567" required><label>קוד כניסה אישי (4 ספרות ומעלה)</label><input name="pin" type="password" inputmode="numeric" minlength="4" required><p id="err" class="mut" style="color:var(--bad)"></p><button class="btn" style="width:100%">התחלה</button></form></div>`;
+$('#sf').onsubmit=e=>{e.preventDefault();const f=e.target;Object.assign(db.cfg,{biz:val(f,'biz'),slogan:val(f,'slogan'),owner:val(f,'owner'),phone:intl(val(f,'phone')),pin:val(f,'pin'),setup:true});save();authed=true;admin()}}
+function cfgView(){const c=db.cfg;
+M(`<h2>הגדרות</h2><form id="f" class="card two"><div><label>שם העסק</label><input name="biz" value="${esc(c.biz)}"></div><div><label>סלוגן</label><input name="slogan" value="${esc(c.slogan)}"></div><div><label>שם בעל/ת העסק</label><input name="owner" value="${esc(c.owner)}"></div><div><label>מספר וואטסאפ</label><input name="phone" type="tel" value="${esc(c.phone)}"></div><div><label>קוד כניסה</label><input name="pin" value="${esc(c.pin)}"></div><div style="grid-column:1/-1"><br><button class="btn sm">שמירה</button></div></form>
+<div class="card" style="margin-top:12px"><h3>גיבוי נתונים</h3><p class="mut">הנתונים נשמרים בדפדפן של המכשיר הזה. כדי לא לאבד אותם או כדי לעבור למכשיר אחר: העתיקו את הגיבוי ושמרו אותו בהודעה לעצמכם, ובמכשיר החדש הדביקו אותו בשדה הייבוא.</p>
+<button class="btn sm" id="ex">הצגת גיבוי</button> <button class="btn sm alt" id="cp">העתקה</button>
+<textarea id="bk" rows="4" class="hide" readonly style="margin-top:8px"></textarea>
+<label>ייבוא מגיבוי (מחליף את הנתונים הקיימים)</label><textarea id="im" rows="3"></textarea><p id="ms" class="mut"></p><button class="btn sm red" id="ib">ייבוא</button></div>`);
+$('#f').onsubmit=e=>{e.preventDefault();const f=e.target;Object.assign(db.cfg,{biz:val(f,'biz'),slogan:val(f,'slogan'),owner:val(f,'owner'),phone:intl(val(f,'phone')),pin:val(f,'pin')||'1234'});save();admin()};
+const dump=()=>JSON.stringify({leads:db.leads,docs:db.docs,suppliers:db.suppliers,events:db.events,plan:db.plan,cfg:db.cfg});
+$('#ex').onclick=()=>{const t=$('#bk');t.value=dump();t.classList.remove('hide');t.select()};
+$('#cp').onclick=()=>{try{navigator.clipboard.writeText(dump());$('#cp').textContent='הועתק'}catch(e){$('#ex').click()}};
+$('#ib').onclick=()=>{try{const d=JSON.parse($('#im').value);if(!d.cfg)throw 0;db=Object.assign({leads:[],docs:[],suppliers:[],events:[],plan:[]},d);db.cfg=Object.assign({},DEF,d.cfg,{setup:true});save();$('#ms').textContent='הנתונים יובאו.';setTimeout(admin,700)}catch(e){$('#ms').textContent='הגיבוי לא תקין. ודאו שהעתקתם את כולו.'}}}
+route();
+</script>
+</body>
+</html>
